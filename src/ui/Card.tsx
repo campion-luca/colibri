@@ -11,7 +11,7 @@ export function Card({
   children: ReactNode;
 }) {
   return (
-    <section className="min-w-0 rounded-card bg-card p-5 text-ink">
+    <section className="min-w-0 rounded-card bg-card p-5 text-ink scheme-light">
       {title && (
         <div className="mb-3 flex min-h-11 items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>

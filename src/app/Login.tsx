@@ -53,7 +53,7 @@ export function Login() {
     <main className="grid min-h-dvh place-items-center px-4 pt-[calc(env(safe-area-inset-top)+24px)] pb-[calc(env(safe-area-inset-bottom)+24px)]">
       <form
         noValidate
-        className="flex w-full max-w-[360px] flex-col gap-4 rounded-card bg-card p-6 text-ink"
+        className="flex w-full max-w-[360px] flex-col gap-4 rounded-card bg-card p-6 text-ink scheme-light"
         onSubmit={(e) => {
           e.preventDefault();
           void submit();

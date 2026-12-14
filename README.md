@@ -29,6 +29,8 @@ Serve il login. Senza le variabili Supabase l'app si apre lo stesso, ma non salv
 
 **Aggiungere un modulo:** crea `src/modules/<id>/index.ts` che esporta un `ModuleDef` e aggiungilo a [src/modules/registry.ts](src/modules/registry.ts). Menù, indirizzo `#/<id>` e home leggono da lì.
 
+**Leggere e scrivere dati:** un modulo usa `useTable('<tabella>')` e `change(...)` di [src/data/store.ts](src/data/store.ts). Le modifiche si vedono subito, si salvano sul dispositivo e partono verso Supabase appena c'è rete; tornando sull'app i dati si ricaricano. Vale per ogni tabella con `id` e `user_id`.
+
 ## Supabase
 
 1. Progetto ospitato in EU (Francoforte). Auth: provider Email con **email e password**. L'account si crea dalla dashboard (_Authentication → Users → Add user_, con "Auto Confirm User"); le iscrizioni restano chiuse.

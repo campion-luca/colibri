@@ -1,6 +1,7 @@
 import type { Session } from '@supabase/auth-js';
 import { create } from 'zustand';
 import { AUTH_STORAGE_KEY, SYNC_ENABLED, supabase } from '../data/client.ts';
+import { startSync, stopSync } from '../data/store.ts';
 
 /** local: senza Supabase (sviluppo e prove) · loading · signedOut · signedIn */
 export type AuthStatus = 'local' | 'loading' | 'signedOut' | 'signedIn';
@@ -35,8 +36,9 @@ export const useAuth = create<AuthState>()(() => ({
 }));
 
 let started = false;
+let syncingFor: string | null = null;
 
-/** Ascolta la sessione (salvata e rinnovata da auth-js). */
+/** Ascolta la sessione (salvata e rinnovata da auth-js) e avvia lo scambio dei dati. */
 export function initAuth(): void {
   if (started || !supabase) return;
   started = true;
@@ -47,6 +49,16 @@ export function initAuth(): void {
       userId: uid,
       email: session?.user.email ?? null,
     });
+    if (uid === syncingFor) return;
+    syncingFor = uid;
+    if (!uid) {
+      stopSync();
+      return;
+    }
+    // fuori dalla callback: auth-js sconsiglia chiamate al client da qui dentro
+    window.setTimeout(() => {
+      if (syncingFor === uid) startSync(uid);
+    }, 0);
   };
   supabase.auth.onAuthStateChange((_event, session) => {
     apply(session);
