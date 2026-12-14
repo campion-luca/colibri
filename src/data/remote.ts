@@ -1,5 +1,5 @@
 import { sb } from './client.ts';
-import type { Tables, TablesInsert, TablesUpdate } from './database.types.ts';
+import type { Json, Tables, TablesInsert, TablesUpdate } from './database.types.ts';
 import type { Op, Row, SyncedTable } from './ops.ts';
 import { toSyncError } from './queue.ts';
 
@@ -54,4 +54,19 @@ export async function sendOp(op: Op): Promise<void> {
       check(await from(op.table).delete().eq('id', op.rowId));
       return;
   }
+}
+
+/** Funzioni del database che salvano una pagina intera: o tutto, o niente. */
+export type SaveFunction = 'save_topics' | 'save_budget' | 'save_supplies' | 'save_routines';
+
+/** Con una rete ferma meglio dirlo che lasciare "Salvo…" per minuti. */
+const SAVE_TIMEOUT_MS = 15_000;
+
+/** Salva righe nuove o cambiate e toglie quelle eliminate. Ripeterlo è sicuro. */
+export async function saveRows(fn: SaveFunction, rows: Row[], deleted: string[]): Promise<void> {
+  check(
+    await sb()
+      .rpc(fn, { p_rows: rows as Json, p_deleted: deleted })
+      .abortSignal(AbortSignal.timeout(SAVE_TIMEOUT_MS)),
+  );
 }

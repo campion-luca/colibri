@@ -1,4 +1,5 @@
 import { fmtDayShort, fmtEuro } from '../../lib/format.ts';
+import { RemoveButton } from '../../ui/Button.tsx';
 import { deleteTodo, setDone } from './data.ts';
 import { URGENCIES } from './logic.ts';
 import type { Todo } from './types.ts';
@@ -35,16 +36,12 @@ export function TodoRow({ todo, canDelete = false }: { todo: Todo; canDelete?: b
         </span>
       </label>
       {canDelete && (
-        <button
-          type="button"
-          aria-label={`Elimina ${todo.title}`}
-          className="-mr-2 grid size-11 flex-none place-items-center rounded-control text-xl leading-none text-ink-2 hover:bg-selected hover:text-ink"
+        <RemoveButton
+          label={`Elimina ${todo.title}`}
           onClick={() => {
             deleteTodo(todo.id);
           }}
-        >
-          ×
-        </button>
+        />
       )}
     </li>
   );

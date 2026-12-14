@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { fmtDayLong, fmtDayShort, fmtEuro, greeting, parseEuro } from '../format.ts';
+import {
+  euroInput,
+  fmtDayLong,
+  fmtDayShort,
+  fmtEuro,
+  fmtMonth,
+  greeting,
+  parseEuro,
+} from '../format.ts';
 import { toMin } from '../date.ts';
 
 describe('testi', () => {
@@ -19,6 +27,7 @@ describe('testi', () => {
   it('data breve', () => {
     expect(fmtDayShort('2026-12-04')).toBe('ven 4 dic');
     expect(fmtDayShort('2027-05-31')).toBe('lun 31 mag');
+    expect(fmtMonth('2026-12')).toBe('Dicembre 2026');
   });
 });
 
@@ -28,6 +37,11 @@ describe('euro', () => {
     expect(fmtEuro(12.5)).toBe('13\u00a0€');
     expect(fmtEuro(0)).toBe('0\u00a0€');
     expect(fmtEuro(1234567)).toBe('1.234.567\u00a0€');
+  });
+
+  it('un importo da correggere si rilegge uguale', () => {
+    for (const n of [0, 600, 1800, 12.5, 0.05, 1234.56]) expect(parseEuro(euroInput(n))).toBe(n);
+    expect(euroInput(12.5)).toBe('12,50');
   });
 
   it('legge gli importi come si scrivono', () => {

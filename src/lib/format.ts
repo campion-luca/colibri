@@ -1,4 +1,4 @@
-import { dayOfMonth, dowOf, type Day } from './date.ts';
+import { dayOfMonth, dowOf, type Day, type Month } from './date.ts';
 
 const MONTHS = [
   'gennaio',
@@ -40,6 +40,12 @@ export function fmtDayShort(day: Day): string {
   return `${weekday.slice(0, 3)} ${dayOfMonth(day)} ${month.slice(0, 3)}`;
 }
 
+/** "Dicembre 2026" */
+export function fmtMonth(month: Month): string {
+  const name = MONTHS[Number(month.slice(5, 7)) - 1] ?? '';
+  return `${name.charAt(0).toUpperCase()}${name.slice(1)} ${month.slice(0, 4)}`;
+}
+
 // in italiano il punto delle migliaia di solito parte da 10.000: qui lo vogliamo sempre
 const EURO = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGrouping: 'always' });
 
@@ -57,6 +63,10 @@ export function parseEuro(text: string): number | null {
   }
   return /^\d{1,8}(\.\d{1,2})?$/.test(t) ? Number(t) : null;
 }
+
+/** Importo da correggere a mano: "1800", "12,50". Riletto da `parseEuro` torna uguale. */
+export const euroInput = (amount: number): string =>
+  Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace('.', ',');
 
 /** "Buongiorno" dalle 5:00 alle 17:59, "Buonasera" nel resto. */
 export const greeting = (minute: number): string =>

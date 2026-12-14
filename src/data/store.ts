@@ -5,7 +5,7 @@ import { SYNC_ENABLED } from './client.ts';
 import type { Tables } from './database.types.ts';
 import { applyChanges, type Change, type Op, type Row, type SyncedTable } from './ops.ts';
 import { flushQueue } from './queue.ts';
-import { fetchRows, sendOp } from './remote.ts';
+import { fetchRows, saveRows, sendOp, type SaveFunction } from './remote.ts';
 
 /*
  * Dati dell'app: una copia locale di ogni tabella e la coda delle modifiche.
@@ -14,6 +14,7 @@ import { fetchRows, sendOp } from './remote.ts';
  *   chiude l'app, e parte al ritorno della connessione.
  * - Tornando sull'app si ricarica dal server, con sopra quello che è ancora in coda.
  * Un modulo legge con `useTable` e scrive con `change`: non c'è altro da registrare.
+ * "Salva" della modalità Modifica usa invece `saveTable`, che richiede la rete.
  */
 
 interface DataState {
@@ -78,6 +79,32 @@ export function change(c: Change): void {
     outbox: SYNC_ENABLED ? [...s.outbox, { ...c, id: crypto.randomUUID(), attempts: 0 }] : [],
   }));
   void flush();
+}
+
+/**
+ * Salva in un colpo le righe cambiate di una tabella e toglie quelle eliminate.
+ * Non passa dalla coda: se non riesce lancia un errore, e in locale non cambia niente.
+ */
+export async function saveTable(
+  table: SyncedTable,
+  fn: SaveFunction,
+  rows: Row[],
+  deleted: string[],
+): Promise<void> {
+  if (!rows.length && !deleted.length) return;
+  if (SYNC_ENABLED) {
+    // prima le modifiche già in coda, così restano in ordine
+    await flush();
+    await saveRows(fn, rows, deleted);
+  }
+  changeCount++;
+  const touched = new Set([...deleted, ...rows.map((r) => r.id)]);
+  useData.setState((s) => ({
+    rows: {
+      ...s.rows,
+      [table]: [...(s.rows[table] ?? []).filter((r) => !touched.has(r.id)), ...rows],
+    },
+  }));
 }
 
 export const dismissRejected = (): void => {
