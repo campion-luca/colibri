@@ -1,5 +1,5 @@
 import { sb } from './client.ts';
-import type { Json, Tables, TablesInsert, TablesUpdate } from './database.types.ts';
+import type { Database, Json, Tables, TablesInsert, TablesUpdate } from './database.types.ts';
 import type { Op, Row, SyncedTable } from './ops.ts';
 import { toSyncError } from './queue.ts';
 
@@ -18,12 +18,17 @@ function check(res: { error: { message: string; code?: string } | null; status: 
   if (res.error) throw toSyncError(res.error, res.status);
 }
 
+/** Cosa leggere quando la riga non basta: di una combinazione di tempi anche le sue misure. */
+const COLUMNS: Partial<Record<SyncedTable, string>> = {
+  timing_sets: '*, timing_set_items(timing_id)',
+};
+
 /** Tutte le righe di una tabella. */
 export async function fetchRows(table: SyncedTable): Promise<Row[]> {
   const rows: Tables<'todos'>[] = [];
   for (;;) {
     const res = await from(table)
-      .select('*')
+      .select((COLUMNS[table] ?? '*') as '*')
       .order('id')
       .range(rows.length, rows.length + PAGE - 1);
     check(res);
@@ -69,4 +74,11 @@ export async function saveRows(fn: SaveFunction, rows: Row[], deleted: string[])
       .rpc(fn, { p_rows: rows as Json, p_deleted: deleted })
       .abortSignal(AbortSignal.timeout(SAVE_TIMEOUT_MS)),
   );
+}
+
+/** Salva misure e combinazioni di Tempi insieme. Ripeterlo è sicuro. */
+export async function saveTimings(
+  args: Database['public']['Functions']['save_timings']['Args'],
+): Promise<void> {
+  check(await sb().rpc('save_timings', args).abortSignal(AbortSignal.timeout(SAVE_TIMEOUT_MS)));
 }

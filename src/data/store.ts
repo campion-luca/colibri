@@ -81,31 +81,42 @@ export function change(c: Change): void {
   void flush();
 }
 
+/** Le righe nuove o cambiate di una tabella e gli id di quelle eliminate. */
+export interface TableSave {
+  table: SyncedTable;
+  rows: Row[];
+  deleted: string[];
+}
+
 /**
- * Salva in un colpo le righe cambiate di una tabella e toglie quelle eliminate.
+ * Salva in un colpo le modifiche di una o più tabelle: `send` le manda al server.
  * Non passa dalla coda: se non riesce lancia un errore, e in locale non cambia niente.
  */
-export async function saveTable(
+export async function saveTables(saves: TableSave[], send: () => Promise<void>): Promise<void> {
+  if (saves.every((x) => !x.rows.length && !x.deleted.length)) return;
+  if (SYNC_ENABLED) {
+    // prima le modifiche già in coda, così restano in ordine
+    await flush();
+    await send();
+  }
+  changeCount++;
+  useData.setState((s) => {
+    const next = { ...s.rows };
+    for (const { table, rows, deleted } of saves) {
+      const touched = new Set([...deleted, ...rows.map((r) => r.id)]);
+      next[table] = [...(next[table] ?? []).filter((r) => !touched.has(r.id)), ...rows];
+    }
+    return { rows: next };
+  });
+}
+
+/** Come sopra, per una tabella sola. */
+export const saveTable = (
   table: SyncedTable,
   fn: SaveFunction,
   rows: Row[],
   deleted: string[],
-): Promise<void> {
-  if (!rows.length && !deleted.length) return;
-  if (SYNC_ENABLED) {
-    // prima le modifiche già in coda, così restano in ordine
-    await flush();
-    await saveRows(fn, rows, deleted);
-  }
-  changeCount++;
-  const touched = new Set([...deleted, ...rows.map((r) => r.id)]);
-  useData.setState((s) => ({
-    rows: {
-      ...s.rows,
-      [table]: [...(s.rows[table] ?? []).filter((r) => !touched.has(r.id)), ...rows],
-    },
-  }));
-}
+): Promise<void> => saveTables([{ table, rows, deleted }], () => saveRows(fn, rows, deleted));
 
 export const dismissRejected = (): void => {
   useData.setState({ rejected: false });

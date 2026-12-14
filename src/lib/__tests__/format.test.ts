@@ -4,6 +4,7 @@ import {
   fmtDayLong,
   fmtDayNear,
   fmtDayShort,
+  fmtDuration,
   fmtEuro,
   fmtMonth,
   fmtQty,
@@ -99,4 +100,9 @@ describe('quantità', () => {
     ];
     for (const [text, n] of cases) expect(parseNumber(text, 3), text).toBe(n);
   });
+});
+
+it('durata in minuti', () => {
+  const durations = [5, 60, 95, 600, 10_000].map((m) => fmtDuration(m).replace(/\u00a0/g, ' '));
+  expect(durations).toEqual(['5 min', '1 h', '1 h 35 min', '10 h', '166 h 40 min']);
 });

@@ -32,7 +32,7 @@ Serve il login. Senza le variabili Supabase l'app si apre lo stesso, ma non salv
 
 **Leggere e scrivere dati:** un modulo usa `useTable('<tabella>')` e `change(...)` di [src/data/store.ts](src/data/store.ts). Le modifiche si vedono subito, si salvano sul dispositivo e partono verso Supabase appena c'è rete; tornando sull'app i dati si ricaricano. Vale per ogni tabella con `id` e `user_id`.
 
-**Modalità Modifica:** `useEdit` ([src/lib/edit.ts](src/lib/edit.ts)) tiene la bozza e chiede conferma prima di uscire, `EditActions` mostra Modifica / Annulla / Salva, `saveTable` scrive tutto con la funzione `save_*` del modulo. Scorte è l'esempio da copiare; `draftOutcome` ([src/lib/draft.ts](src/lib/draft.ts)) ricava dalla bozza le righe da scrivere.
+**Modalità Modifica:** `useEdit` ([src/lib/edit.ts](src/lib/edit.ts)) tiene la bozza e chiede conferma prima di uscire, `EditActions` mostra Modifica / Annulla / Salva, `saveTable` scrive tutto con la funzione `save_*` del modulo (`saveTables` se le tabelle sono più di una, come in Tempi). Scorte è l'esempio da copiare; `draftOutcome` ([src/lib/draft.ts](src/lib/draft.ts)) ricava dalla bozza le righe da scrivere.
 
 **Calendario:** `monthItems` ([src/modules/calendario/logic.ts](src/modules/calendario/logic.ts)) mette insieme to do, routine, scorte e impegni esterni. Gli impegni esterni arrivano solo da [events.ts](src/modules/calendario/events.ts), che per ora restituisce un elenco vuoto: è il punto da collegare per il calendario Apple.
 

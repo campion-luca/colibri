@@ -91,6 +91,14 @@ export const euroInput = (amount: number): string =>
 export const fmtTime = (minute: number): string =>
   `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, '0')}`;
 
+/** "12 min", "1 h 35 min", "2 h": una durata in minuti. */
+export function fmtDuration(minutes: number): string {
+  const h = Math.floor(minutes / 60);
+  const min = minutes % 60;
+  if (!h) return `${min}\u00a0min`;
+  return min ? `${fmtQty(h)}\u00a0h ${min}\u00a0min` : `${fmtQty(h)}\u00a0h`;
+}
+
 /** "Buongiorno" dalle 5:00 alle 17:59, "Buonasera" nel resto. */
 export const greeting = (minute: number): string =>
   minute >= 5 * 60 && minute < 18 * 60 ? 'Buongiorno' : 'Buonasera';
