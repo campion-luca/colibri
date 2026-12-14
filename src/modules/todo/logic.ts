@@ -1,3 +1,4 @@
+import { diffDays, type Day } from '../../lib/date.ts';
 import { parseEuro } from '../../lib/format.ts';
 import type { NewTodo, Todo, TodoListId, Urgency } from './types.ts';
 
@@ -26,10 +27,28 @@ export function openTodos(todos: readonly Todo[], list: TodoListId): Todo[] {
   return todos.filter((t) => t.list === list && t.done_on === null).sort(byUrgency);
 }
 
-/** Voci completate di una lista, dalla più recente. */
-export function doneTodos(todos: readonly Todo[], list: TodoListId): Todo[] {
+/** "Nascondi le to do completate dopo": giorni, `null` = Mai. */
+export const HIDE_AFTER: readonly { days: number | null; label: string }[] = [
+  { days: null, label: 'Mai' },
+  { days: 14, label: '2 settimane' },
+  { days: 30, label: '1 mese' },
+  { days: 90, label: '3 mesi' },
+];
+
+/** Voci completate di una lista, dalla più recente, senza quelle fatte da `hideAfter` giorni o più. */
+export function doneTodos(
+  todos: readonly Todo[],
+  list: TodoListId,
+  today: Day,
+  hideAfter: number | null,
+): Todo[] {
   return todos
-    .filter((t) => t.list === list && t.done_on !== null)
+    .filter(
+      (t) =>
+        t.list === list &&
+        t.done_on !== null &&
+        (hideAfter === null || diffDays(t.done_on, today) < hideAfter),
+    )
     .sort(
       (a, b) =>
         (b.done_on ?? '').localeCompare(a.done_on ?? '') ||

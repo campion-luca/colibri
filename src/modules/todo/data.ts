@@ -32,3 +32,21 @@ export function setDone(id: string, done: boolean): void {
 export function deleteTodo(id: string): void {
   change({ type: 'delete', table: 'todos', rowId: id });
 }
+
+/** Dopo quanti giorni si nascondono le completate: `null` = Mai, `undefined` = non ancora caricato. */
+export function useHideAfter(): number | null | undefined {
+  const profiles = useTable('profiles');
+  return profiles ? (profiles[0]?.hide_done_after_days ?? null) : undefined;
+}
+
+/** Cambia l'impostazione. Salva subito. */
+export function setHideAfter(days: number | null): void {
+  const { userId } = useData.getState();
+  if (!userId) return;
+  change({
+    type: 'update',
+    table: 'profiles',
+    rowId: userId,
+    patch: { hide_done_after_days: days },
+  });
+}

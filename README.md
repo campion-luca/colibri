@@ -4,7 +4,7 @@ Gestionale personale a moduli: To do, Budget, Scorte, Routine, Tempi, Calendario
 
 Specifica e decisioni: [LUCA-OS.md](LUCA-OS.md).
 
-> Nasce dal repo di Colibrì. `PROMPT-colibri.md`, `DECISIONI.md` e `colibri-bozza.html` riguardano la vecchia app e si tolgono nella fase 8.
+> Nasce dal repo di Colibrì: la vecchia app è nella storia git. Le sue tabelle su Supabase (`items`, `ideas`, `events`, `day_history`, `pauses`, `push_subscriptions`, `notif_sent`) ci sono ancora, ma Luca OS non le usa. Per averne una copia: `pbcopy < supabase/export-colibri.sql`, poi incolla in _SQL Editor → New query_.
 
 ## Avvio
 

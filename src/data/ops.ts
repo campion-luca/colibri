@@ -8,10 +8,15 @@ import type { Queued } from './queue.ts';
 
 type TableName = keyof Database['public']['Tables'];
 
-/** Le tabelle che un modulo può leggere e modificare riga per riga: hanno `id` e proprietario. */
-export type SyncedTable = {
-  [T in TableName]: Tables<T> extends { id: string; user_id: string } ? T : never;
-}[TableName];
+/**
+ * Le tabelle che un modulo può leggere e modificare riga per riga: hanno `id` e proprietario.
+ * `profiles` è a parte: una riga sola, con l'id dell'utente, che si può soltanto cambiare.
+ */
+export type SyncedTable =
+  | {
+      [T in TableName]: Tables<T> extends { id: string; user_id: string } ? T : never;
+    }[TableName]
+  | 'profiles';
 
 export type Row = { id: string } & Record<string, Json | undefined>;
 

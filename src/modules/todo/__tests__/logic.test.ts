@@ -46,7 +46,21 @@ describe('ordine delle liste', () => {
       todo({ title: 'aperta' }),
       todo({ title: 'altra', list: 'shopping', done_on: '2026-12-11' }),
     ];
-    expect(titles(doneTodos(all, 'work'))).toEqual(['recente', 'vecchia']);
+    expect(titles(doneTodos(all, 'work', '2026-12-14', null))).toEqual(['recente', 'vecchia']);
+  });
+
+  it('completate: nascoste dopo i giorni scelti nelle Impostazioni', () => {
+    const all = [
+      todo({ title: 'ieri', done_on: '2026-12-13' }),
+      todo({ title: '13 giorni fa', done_on: '2026-12-01' }),
+      todo({ title: '14 giorni fa', done_on: '2026-11-30' }),
+      todo({ title: 'aperta' }),
+    ];
+    const shown = (days: number | null) => titles(doneTodos(all, 'work', '2026-12-14', days));
+    expect(shown(14)).toEqual(['ieri', '13 giorni fa']);
+    expect(shown(30)).toEqual(['ieri', '13 giorni fa', '14 giorni fa']);
+    expect(shown(null)).toHaveLength(3);
+    expect(titles(openTodos(all, 'work'))).toEqual(['aperta']);
   });
 });
 

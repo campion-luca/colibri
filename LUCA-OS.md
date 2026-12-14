@@ -48,7 +48,7 @@ Tabelle in `supabase/migrations/20261214160000_luca_os.sql`, commentate. In brev
 5. Macro-argomenti, Scorte, Routine.
 6. Calendario e Home.
 7. Tempi.
-8. Impostazioni e pulizia di quello che resta di Procolibrì.
+8. Impostazioni e pulizia di quello che resta di Procolibrì. Le tabelle del gioco si eliminano dopo la pubblicazione di Luca OS, perché fino ad allora le usa la vecchia app.
 
 ## Aspetto
 

@@ -8,13 +8,7 @@ import tseslint from 'typescript-eslint';
 
 export default defineConfig([
   // database.types.ts è generato da `supabase gen types` (npm run db:types)
-  globalIgnores([
-    'dist',
-    'dev-dist',
-    'coverage',
-    'colibri-bozza.html',
-    'src/data/database.types.ts',
-  ]),
+  globalIgnores(['dist', 'coverage', 'src/data/database.types.ts']),
   {
     files: ['**/*.{ts,tsx}'],
     extends: [

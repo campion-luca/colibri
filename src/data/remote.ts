@@ -18,8 +18,11 @@ function check(res: { error: { message: string; code?: string } | null; status: 
   if (res.error) throw toSyncError(res.error, res.status);
 }
 
-/** Cosa leggere quando la riga non basta: di una combinazione di tempi anche le sue misure. */
+/** Cosa leggere quando non serve la riga così com'è. */
 const COLUMNS: Partial<Record<SyncedTable, string>> = {
+  // solo le impostazioni: le altre colonne sono della vecchia app
+  profiles: 'id, hide_done_after_days',
+  // di una combinazione di tempi anche le sue misure
   timing_sets: '*, timing_set_items(timing_id)',
 };
 
