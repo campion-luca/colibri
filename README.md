@@ -41,7 +41,13 @@ Serve il login. Senza le variabili Supabase l'app si apre lo stesso, ma non salv
    SUPABASE_SECRET_KEY=sb_secret_...
    ```
 
-3. Le migrazioni stanno in `supabase/migrations`. Si applicano con `npm run db:push` se la CLI ha i permessi sul progetto, altrimenti incollandole in _SQL Editor_ nella dashboard.
+3. Le migrazioni stanno in `supabase/migrations`. Se la CLI ha i permessi sul progetto: `npm run db:push`. Altrimenti si copiano negli appunti e si incollano in _SQL Editor → New query_ nella dashboard:
+
+   ```sh
+   npm run -s db:sql -- 20261214 | pbcopy    # tutte quelle che iniziano con 20261214
+   ```
+
+   Dopo ogni migrazione va aggiornato `src/data/database.types.ts` (`npm run db:types`, o a mano).
 
 ## Script
 

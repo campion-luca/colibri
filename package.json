@@ -20,7 +20,8 @@
     "test:rls": "vitest run --config vitest.rls.config.ts",
     "rls:cleanup": "node --env-file=.env.local scripts/rls-cleanup.ts",
     "db:push": "supabase db push --remote",
-    "db:types": "supabase gen types --remote --schema public > src/data/database.types.ts"
+    "db:types": "supabase gen types --remote --schema public > src/data/database.types.ts",
+    "db:sql": "node scripts/db-sql.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.2",

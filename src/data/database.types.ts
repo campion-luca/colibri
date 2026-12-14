@@ -14,6 +14,39 @@ export type Database = {
   }
   public: {
     Tables: {
+      budget_entries: {
+        Row: {
+          amount: number
+          first_month: string
+          id: string
+          kind: string
+          last_month: string | null
+          name: string
+          position: number
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          first_month: string
+          id?: string
+          kind: string
+          last_month?: string | null
+          name: string
+          position?: number
+          user_id?: string
+        }
+        Update: {
+          amount?: number
+          first_month?: string
+          id?: string
+          kind?: string
+          last_month?: string | null
+          name?: string
+          position?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
       day_history: {
         Row: {
           created: number
@@ -257,6 +290,7 @@ export type Database = {
       profiles: {
         Row: {
           created_at: string
+          hide_done_after_days: number | null
           id: string
           last_date: string | null
           notif: Json
@@ -265,6 +299,7 @@ export type Database = {
         }
         Insert: {
           created_at?: string
+          hide_done_after_days?: number | null
           id: string
           last_date?: string | null
           notif?: Json
@@ -273,6 +308,7 @@ export type Database = {
         }
         Update: {
           created_at?: string
+          hide_done_after_days?: number | null
           id?: string
           last_date?: string | null
           notif?: Json
@@ -308,6 +344,223 @@ export type Database = {
         }
         Relationships: []
       }
+      routines: {
+        Row: {
+          every_days: number
+          id: string
+          last_done: string | null
+          name: string
+          topic_id: string | null
+          user_id: string
+        }
+        Insert: {
+          every_days: number
+          id?: string
+          last_done?: string | null
+          name: string
+          topic_id?: string | null
+          user_id?: string
+        }
+        Update: {
+          every_days?: number
+          id?: string
+          last_done?: string | null
+          name?: string
+          topic_id?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "routines_topic_id_user_id_fkey"
+            columns: ["topic_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      supplies: {
+        Row: {
+          daily_use: number
+          id: string
+          left_on: string
+          left_qty: number
+          name: string
+          pack_size: number
+          topic_id: string | null
+          unit: string
+          user_id: string
+        }
+        Insert: {
+          daily_use: number
+          id?: string
+          left_on: string
+          left_qty: number
+          name: string
+          pack_size: number
+          topic_id?: string | null
+          unit: string
+          user_id?: string
+        }
+        Update: {
+          daily_use?: number
+          id?: string
+          left_on?: string
+          left_qty?: number
+          name?: string
+          pack_size?: number
+          topic_id?: string | null
+          unit?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "supplies_topic_id_user_id_fkey"
+            columns: ["topic_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      timing_set_items: {
+        Row: {
+          set_id: string
+          timing_id: string
+          user_id: string
+        }
+        Insert: {
+          set_id: string
+          timing_id: string
+          user_id?: string
+        }
+        Update: {
+          set_id?: string
+          timing_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "timing_set_items_set_id_user_id_fkey"
+            columns: ["set_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "timing_sets"
+            referencedColumns: ["id", "user_id"]
+          },
+          {
+            foreignKeyName: "timing_set_items_timing_id_user_id_fkey"
+            columns: ["timing_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "timings"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
+      timing_sets: {
+        Row: {
+          id: string
+          name: string
+          position: number
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          position?: number
+          user_id?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          position?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      timings: {
+        Row: {
+          id: string
+          minutes: number
+          name: string
+          position: number
+          user_id: string
+        }
+        Insert: {
+          id?: string
+          minutes: number
+          name: string
+          position?: number
+          user_id?: string
+        }
+        Update: {
+          id?: string
+          minutes?: number
+          name?: string
+          position?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
+      todos: {
+        Row: {
+          created_at: string
+          done_on: string | null
+          due: string | null
+          id: string
+          list: string
+          price: number | null
+          title: string
+          urgency: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          done_on?: string | null
+          due?: string | null
+          id?: string
+          list: string
+          price?: number | null
+          title: string
+          urgency: string
+          user_id?: string
+        }
+        Update: {
+          created_at?: string
+          done_on?: string | null
+          due?: string | null
+          id?: string
+          list?: string
+          price?: number | null
+          title?: string
+          urgency?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
+      topics: {
+        Row: {
+          color: string
+          id: string
+          name: string
+          position: number
+          user_id: string
+        }
+        Insert: {
+          color: string
+          id?: string
+          name: string
+          position?: number
+          user_id?: string
+        }
+        Update: {
+          color?: string
+          id?: string
+          name?: string
+          position?: number
+          user_id?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never
@@ -323,6 +576,31 @@ export type Database = {
           p_today: string
         }
         Returns: Json
+      }
+      save_budget: {
+        Args: { p_deleted?: string[]; p_rows: Json }
+        Returns: undefined
+      }
+      save_routines: {
+        Args: { p_deleted?: string[]; p_rows: Json }
+        Returns: undefined
+      }
+      save_supplies: {
+        Args: { p_deleted?: string[]; p_rows: Json }
+        Returns: undefined
+      }
+      save_timings: {
+        Args: {
+          p_deleted_sets?: string[]
+          p_deleted_timings?: string[]
+          p_sets: Json
+          p_timings: Json
+        }
+        Returns: undefined
+      }
+      save_topics: {
+        Args: { p_deleted?: string[]; p_rows: Json }
+        Returns: undefined
       }
     }
     Enums: {

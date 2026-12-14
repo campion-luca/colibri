@@ -263,3 +263,138 @@ describe('senza login non si vede niente', () => {
     expect(rpc.error).not.toBeNull();
   });
 });
+
+/*
+ * Tabelle di Luca OS. Le prove sulle tabelle di Colibrì qui sopra restano finché esistono
+ * (fase 8).
+ */
+describe('Luca OS: ogni tabella è solo del suo proprietario', () => {
+  const TABLES = [
+    'topics',
+    'todos',
+    'budget_entries',
+    'supplies',
+    'routines',
+    'timings',
+    'timing_sets',
+    'timing_set_items',
+  ];
+  const own = {
+    topic: randomUUID(),
+    todo: randomUUID(),
+    supply: randomUUID(),
+    routine: randomUUID(),
+    timing: randomUUID(),
+    set: randomUUID(),
+  };
+  const month = `${today.slice(0, 7)}-01`;
+  const supply = (name: string) => ({
+    id: own.supply,
+    name,
+    pack_size: 800,
+    left_qty: 800,
+    left_on: today,
+    daily_use: 200,
+    unit: 'g',
+    topic_id: null,
+  });
+
+  beforeAll(async () => {
+    const writes = [
+      await A.db.rpc('save_topics', {
+        p_rows: [{ id: own.topic, name: 'Igiene', color: '#1E6FD0', position: 0 }],
+      }),
+      await A.db
+        .from('todos')
+        .insert({ id: own.todo, title: 'Segreto di A', list: 'work', urgency: 'high' }),
+      await A.db.rpc('save_budget', {
+        p_rows: [
+          {
+            id: randomUUID(),
+            kind: 'fixed',
+            name: 'Affitto',
+            amount: 600,
+            first_month: month,
+            last_month: null,
+            position: 0,
+          },
+        ],
+      }),
+      await A.db.rpc('save_supplies', { p_rows: [{ ...supply('Riso'), topic_id: own.topic }] }),
+      await A.db.rpc('save_routines', {
+        p_rows: [
+          {
+            id: own.routine,
+            name: 'Lenzuola',
+            every_days: 14,
+            last_done: yesterday,
+            topic_id: own.topic,
+          },
+        ],
+      }),
+      await A.db.rpc('save_timings', {
+        p_timings: [{ id: own.timing, name: 'Macchina', minutes: 12, position: 0 }],
+        p_sets: [{ id: own.set, name: 'Palestra', position: 0, timing_ids: [own.timing] }],
+      }),
+    ];
+    for (const w of writes) expect(w.error).toBeNull();
+  });
+
+  it('il primo rilegge tutto, il secondo non vede niente, senza login è chiuso', async () => {
+    const anon = publicClient();
+    for (const t of TABLES) {
+      const mine = await A.db.from(t).select('*');
+      expect(mine.error, t).toBeNull();
+      expect(mine.data?.length, t).toBeGreaterThan(0);
+      const other = await B.db.from(t).select('*');
+      expect(other.error, t).toBeNull();
+      expect(other.data, t).toEqual([]);
+      expect((await anon.from(t).select('*')).error, t).not.toBeNull();
+    }
+  });
+
+  it('il secondo non scrive, non cancella e non sovrascrive i dati del primo', async () => {
+    const asA = await B.db
+      .from('todos')
+      .insert({ user_id: A.id, title: 'intruso', list: 'work', urgency: 'low' });
+    expect(asA.error).not.toBeNull();
+    const del = await B.db.from('todos').delete().eq('id', own.todo).select('id');
+    expect(del.data).toEqual([]);
+    const over = await B.db.rpc('save_supplies', { p_rows: [supply('preso!')] });
+    expect(over.error).not.toBeNull();
+    const gone = await B.db.rpc('save_supplies', { p_rows: [], p_deleted: [own.supply] });
+    expect(gone.error).toBeNull();
+    const still = await A.db.from('supplies').select('name').eq('id', own.supply).single();
+    expect(still.data).toEqual({ name: 'Riso' });
+    // nemmeno collegandosi a un macro-argomento altrui
+    const link = await B.db
+      .from('routines')
+      .insert({ name: 'x', every_days: 1, topic_id: own.topic });
+    expect(link.error).not.toBeNull();
+  });
+
+  it('"Salva" è tutto o niente: una riga non valida annulla anche le eliminazioni', async () => {
+    const bad = await A.db.rpc('save_routines', {
+      p_rows: [{ id: randomUUID(), name: 'rotta', every_days: 0, last_done: null, topic_id: null }],
+      p_deleted: [own.routine],
+    });
+    expect(bad.error).not.toBeNull();
+    const still = await A.db.from('routines').select('name');
+    expect(still.data).toEqual([{ name: 'Lenzuola' }]);
+  });
+
+  it('"Nascondi dopo" si cambia solo sul proprio profilo', async () => {
+    const mine = await A.db
+      .from('profiles')
+      .update({ hide_done_after_days: 14 })
+      .eq('id', A.id)
+      .select('id');
+    expect(mine.data).toHaveLength(1);
+    const other = await B.db
+      .from('profiles')
+      .update({ hide_done_after_days: 30 })
+      .eq('id', A.id)
+      .select('id');
+    expect(other.data).toEqual([]);
+  });
+});

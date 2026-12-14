@@ -18,6 +18,19 @@ Trasformazione di Procolibrì in un gestionale personale a moduli, per un solo u
 12. **Tabelle del gioco**: intatte fino alla fase 8. Poi esportazione e, solo con conferma esplicita, eliminazione di `events`, `day_history`, `pauses`, `push_subscriptions`, `notif_sent` e delle colonne XP. `items` e `ideas` restano come archivio.
 13. **Senza rete**: spunte, aggiunte, "Fatto" e "Ricomprato" vanno in coda e partono al ritorno della connessione, se l'app è già aperta. "Salva" richiede la rete: se fallisce si resta in modifica, senza perdere niente.
 
+## Database
+
+Tabelle in `supabase/migrations/20261214160000_luca_os.sql`, commentate. In breve:
+
+- `todos`: `list` è `work` · `shopping` · `personal`, `urgency` è `high` · `medium` · `low`, `done_on` vuoto = aperta.
+- `budget_entries`: entrate, fisse e variabili insieme. Una voce vale nei mesi da `first_month` a `last_month`; per le fisse `last_month` vuoto = ancora attiva.
+- `supplies`, `routines`: salvano quantità o data dell'ultimo aggiornamento, il resto si calcola. `routines.last_done` vuoto = mai fatta, quindi da fare oggi.
+- `timings`, `timing_sets`, `timing_set_items`: misure, combinazioni e quali misure contiene ciascuna.
+- `topics`: macro-argomenti. Eliminandone uno, scorte e routine restano senza argomento.
+- `profiles.hide_done_after_days`: "Nascondi dopo", vuoto = Mai.
+- Importi e prezzi si salvano con i centesimi e si mostrano senza decimali.
+- "Salva" passa dalle funzioni `save_*`: tutto o niente, con i permessi di chi è entrato.
+
 ## Regole di lavoro
 
 - Branch `luca-os`, un commit per fase. A fine fase typecheck e build, elenco dei file, cosa provare a mano, poi ci si ferma fino all'ok.
