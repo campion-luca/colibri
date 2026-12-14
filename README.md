@@ -34,6 +34,8 @@ Serve il login. Senza le variabili Supabase l'app si apre lo stesso, ma non salv
 
 **Modalità Modifica:** `useEdit` ([src/lib/edit.ts](src/lib/edit.ts)) tiene la bozza e chiede conferma prima di uscire, `EditActions` mostra Modifica / Annulla / Salva, `saveTable` scrive tutto con la funzione `save_*` del modulo. Scorte è l'esempio da copiare; `draftOutcome` ([src/lib/draft.ts](src/lib/draft.ts)) ricava dalla bozza le righe da scrivere.
 
+**Calendario:** `monthItems` ([src/modules/calendario/logic.ts](src/modules/calendario/logic.ts)) mette insieme to do, routine, scorte e impegni esterni. Gli impegni esterni arrivano solo da [events.ts](src/modules/calendario/events.ts), che per ora restituisce un elenco vuoto: è il punto da collegare per il calendario Apple.
+
 ## Supabase
 
 1. Progetto ospitato in EU (Francoforte). Auth: provider Email con **email e password**. L'account si crea dalla dashboard (_Authentication → Users → Add user_, con "Auto Confirm User"); le iscrizioni restano chiuse.

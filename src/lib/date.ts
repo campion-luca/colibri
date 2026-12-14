@@ -40,5 +40,9 @@ export const monthOf = (day: Day): Month => day.slice(0, 7);
 export const addMonths = (month: Month, n: number): Month =>
   format(dfAddMonths(at(`${month}-01`), n), 'yyyy-MM');
 
+/** Tutti i giorni di un mese, in ordine. */
+export const daysOf = (month: Month): Day[] =>
+  Array.from({ length: daysInMonth(`${month}-01`) }, (_, i) => addDays(`${month}-01`, i));
+
 /** `HH:MM` → minuti dalla mezzanotte */
 export const toMin = (h: HHMM): number => Number(h.slice(0, 2)) * 60 + Number(h.slice(3, 5));

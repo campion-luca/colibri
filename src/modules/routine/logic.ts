@@ -13,6 +13,22 @@ export const nextOn = (r: Pick<Routine, 'last_done' | 'every_days'>, today: Day)
 export const lateBy = (r: Pick<Routine, 'last_done' | 'every_days'>, today: Day): number =>
   Math.max(0, diffDays(nextOn(r, today), today));
 
+/**
+ * Giorni in cui è prevista, da `from` a `to` compresi. Una in ritardo conta da oggi, e le
+ * date dopo si contano da lì. Quelle di ogni giorno compaiono solo su oggi.
+ */
+export function plannedOn(r: Routine, today: Day, from: Day, to: Day): Day[] {
+  const next = nextOn(r, today);
+  const first = next < today ? today : next;
+  if (r.every_days === 1) return first === today && today >= from && today <= to ? [today] : [];
+  const skipped = Math.max(0, Math.ceil(diffDays(first, from) / r.every_days));
+  const days: Day[] = [];
+  for (let d = addDays(first, skipped * r.every_days); d <= to; d = addDays(d, r.every_days)) {
+    days.push(d);
+  }
+  return days;
+}
+
 /** Prima quelle da fare prima. */
 export const sortRoutines = (routines: readonly Routine[], today: Day): Routine[] =>
   [...routines].sort(

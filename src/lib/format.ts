@@ -87,6 +87,10 @@ export const parseEuro = (text: string): number | null => parseNumber(text.repla
 export const euroInput = (amount: number): string =>
   Number.isInteger(amount) ? String(amount) : amount.toFixed(2).replace('.', ',');
 
+/** "9:30", dai minuti dalla mezzanotte. */
+export const fmtTime = (minute: number): string =>
+  `${Math.floor(minute / 60)}:${String(minute % 60).padStart(2, '0')}`;
+
 /** "Buongiorno" dalle 5:00 alle 17:59, "Buonasera" nel resto. */
 export const greeting = (minute: number): string =>
   minute >= 5 * 60 && minute < 18 * 60 ? 'Buongiorno' : 'Buonasera';

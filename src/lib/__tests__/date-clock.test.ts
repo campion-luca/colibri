@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { nowIn } from '../clock.ts';
-import { addDays, addMonths, daysInMonth, diffDays, dowOf, toMin } from '../date.ts';
+import { addDays, addMonths, daysInMonth, daysOf, diffDays, dowOf, toMin } from '../date.ts';
 
 describe('ambiente di test', () => {
   it('gira con un fuso diverso da Roma', () => {
@@ -16,6 +16,12 @@ describe('date (giorni di calendario)', () => {
     expect(addDays('2028-03-01', -1)).toBe('2028-02-29');
     expect(addDays('2026-03-28', 2)).toBe('2026-03-30');
     expect(addDays('2026-10-24', 2)).toBe('2026-10-26');
+  });
+
+  it('i giorni di un mese', () => {
+    expect(daysOf('2028-02')).toHaveLength(29);
+    expect(daysOf('2026-03').at(-1)).toBe('2026-03-31');
+    expect(new Set(daysOf('2026-10')).size).toBe(31);
   });
 
   it('conta i giorni tra due date', () => {

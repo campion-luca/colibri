@@ -15,16 +15,15 @@ export const URGENCIES: readonly { id: Urgency; label: string }[] = [
 
 const rank = (u: Urgency): number => URGENCIES.findIndex((x) => x.id === u);
 
-/** Voci aperte di una lista: prima le più urgenti, poi la scadenza più vicina, poi le più vecchie. */
+/** Prima le più urgenti, poi la scadenza più vicina, poi le più vecchie. */
+export const byUrgency = (a: Todo, b: Todo): number =>
+  rank(a.urgency) - rank(b.urgency) ||
+  (a.due ?? '9999').localeCompare(b.due ?? '9999') ||
+  a.created_at.localeCompare(b.created_at);
+
+/** Voci aperte di una lista, dalla più urgente. */
 export function openTodos(todos: readonly Todo[], list: TodoListId): Todo[] {
-  return todos
-    .filter((t) => t.list === list && t.done_on === null)
-    .sort(
-      (a, b) =>
-        rank(a.urgency) - rank(b.urgency) ||
-        (a.due ?? '9999').localeCompare(b.due ?? '9999') ||
-        a.created_at.localeCompare(b.created_at),
-    );
+  return todos.filter((t) => t.list === list && t.done_on === null).sort(byUrgency);
 }
 
 /** Voci completate di una lista, dalla più recente. */
