@@ -1,4 +1,4 @@
-import { dayOfMonth, dowOf, type Day, type Month } from './date.ts';
+import { dayOfMonth, diffDays, dowOf, type Day, type Month } from './date.ts';
 
 const MONTHS = [
   'gennaio',
@@ -40,6 +40,12 @@ export function fmtDayShort(day: Day): string {
   return `${weekday.slice(0, 3)} ${dayOfMonth(day)} ${month.slice(0, 3)}`;
 }
 
+/** Come sopra, con l'anno se la data è lontana: "mar 14 dic 2027" non è fra poco. */
+export const fmtDayNear = (day: Day, today: Day): string =>
+  Math.abs(diffDays(today, day)) > 180
+    ? `${fmtDayShort(day)} ${day.slice(0, 4)}`
+    : fmtDayShort(day);
+
 /** "Dicembre 2026" */
 export function fmtMonth(month: Month): string {
   const name = MONTHS[Number(month.slice(5, 7)) - 1] ?? '';
@@ -52,17 +58,30 @@ const EURO = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 0, useGroup
 /** "1.800 €": senza decimali, con lo spazio che non va a capo. */
 export const fmtEuro = (amount: number): string => `${EURO.format(amount)}\u00a0€`;
 
+const QTY = new Intl.NumberFormat('it-IT', { maximumFractionDigits: 3, useGrouping: 'always' });
+
+/** "1.800", "0,5": quantità con i decimali che ha. */
+export const fmtQty = (quantity: number): string => QTY.format(quantity);
+
 /**
- * Importo scritto a mano: "25", "12,50", "1.800", "€ 1.800,00", "12.5".
- * `null` se non è un importo. Il punto seguito da tre cifre è quello delle migliaia.
+ * Numero scritto a mano, con al massimo `decimals` decimali: "25", "12,50", "1.800", "12.5".
+ * `null` se non è un numero. Il punto seguito da tre cifre è quello delle migliaia,
+ * tranne in "0.125".
  */
-export function parseEuro(text: string): number | null {
-  let t = text.replace(/[\s€]/g, '');
-  if (t.includes(',') || /^\d{1,3}(\.\d{3})+$/.test(t)) {
+export function parseNumber(text: string, decimals: number): number | null {
+  let t = text.replace(/\s/g, '');
+  if (t.includes(',') || /^[1-9]\d{0,2}(\.\d{3})+$/.test(t)) {
     t = t.replace(/\.(?=\d{3}(\D|$))/g, '').replace(',', '.');
   }
-  return /^\d{1,8}(\.\d{1,2})?$/.test(t) ? Number(t) : null;
+  const parts = /^\d{1,8}(?:\.(\d+))?$/.exec(t);
+  return parts && (parts[1] ?? '').length <= decimals ? Number(t) : null;
 }
+
+/** Numero da correggere a mano: "1800", "0,5". Riletto da `parseNumber` torna uguale. */
+export const numberInput = (n: number): string => String(n).replace('.', ',');
+
+/** Importo scritto a mano, anche con il simbolo: "€ 1.800,00". `null` se non è un importo. */
+export const parseEuro = (text: string): number | null => parseNumber(text.replace('€', ''), 2);
 
 /** Importo da correggere a mano: "1800", "12,50". Riletto da `parseEuro` torna uguale. */
 export const euroInput = (amount: number): string =>

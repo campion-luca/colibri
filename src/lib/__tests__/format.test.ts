@@ -2,11 +2,15 @@ import { describe, expect, it } from 'vitest';
 import {
   euroInput,
   fmtDayLong,
+  fmtDayNear,
   fmtDayShort,
   fmtEuro,
   fmtMonth,
+  fmtQty,
   greeting,
+  numberInput,
   parseEuro,
+  parseNumber,
 } from '../format.ts';
 import { toMin } from '../date.ts';
 
@@ -28,6 +32,12 @@ describe('testi', () => {
     expect(fmtDayShort('2026-12-04')).toBe('ven 4 dic');
     expect(fmtDayShort('2027-05-31')).toBe('lun 31 mag');
     expect(fmtMonth('2026-12')).toBe('Dicembre 2026');
+  });
+
+  it('data breve con l’anno solo se è lontana', () => {
+    expect(fmtDayNear('2027-01-07', '2026-12-14')).toBe('gio 7 gen');
+    expect(fmtDayNear('2027-12-14', '2026-12-14')).toBe('mar 14 dic 2027');
+    expect(fmtDayNear('2025-12-14', '2026-12-14')).toBe('dom 14 dic 2025');
   });
 });
 
@@ -60,5 +70,33 @@ describe('euro', () => {
       ['12,345', null],
     ];
     for (const [text, value] of cases) expect(parseEuro(text), text).toBe(value);
+  });
+});
+
+describe('quantità', () => {
+  it('con i decimali che ha', () => {
+    expect(fmtQty(1800)).toBe('1.800');
+    expect(fmtQty(0.5)).toBe('0,5');
+    expect(fmtQty(0.125)).toBe('0,125');
+  });
+
+  it('da correggere a mano si rilegge uguale', () => {
+    for (const n of [0, 0.125, 0.5, 7.25, 800, 1800, 1234.567]) {
+      expect(parseNumber(numberInput(n), 3)).toBe(n);
+    }
+  });
+
+  it('legge i numeri come si scrivono', () => {
+    const cases: [string, number | null][] = [
+      ['0.125', 0.125],
+      ['0,125', 0.125],
+      ['1.500', 1500],
+      ['1.5', 1.5],
+      ['1.500,25', 1500.25],
+      ['0,1234', null],
+      ['800 g', null],
+      ['', null],
+    ];
+    for (const [text, n] of cases) expect(parseNumber(text, 3), text).toBe(n);
   });
 });

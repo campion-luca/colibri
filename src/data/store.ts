@@ -144,7 +144,7 @@ async function load(table: SyncedTable): Promise<boolean> {
 let refreshing: Promise<void> | null = null;
 
 /** Invia la coda, poi rilegge le tabelle aperte. */
-function refresh(): Promise<void> {
+export function refresh(): Promise<void> {
   refreshing ??= (async () => {
     await flush();
     const ok = await Promise.all([...watched].map(load));
