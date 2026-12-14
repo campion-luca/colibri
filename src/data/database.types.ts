@@ -47,96 +47,6 @@ export type Database = {
         }
         Relationships: []
       }
-      day_history: {
-        Row: {
-          created: number
-          day: string
-          deleted: number
-          done: number
-          gained: number
-          lost: number
-          net: number
-          paused: boolean
-          prom: number
-          prom_kept: number
-          reps: number
-          reps_done: number
-          undone: number
-          user_id: string
-        }
-        Insert: {
-          created?: number
-          day: string
-          deleted?: number
-          done?: number
-          gained?: number
-          lost?: number
-          net?: number
-          paused?: boolean
-          prom?: number
-          prom_kept?: number
-          reps?: number
-          reps_done?: number
-          undone?: number
-          user_id?: string
-        }
-        Update: {
-          created?: number
-          day?: string
-          deleted?: number
-          done?: number
-          gained?: number
-          lost?: number
-          net?: number
-          paused?: boolean
-          prom?: number
-          prom_kept?: number
-          reps?: number
-          reps_done?: number
-          undone?: number
-          user_id?: string
-        }
-        Relationships: []
-      }
-      events: {
-        Row: {
-          day: string
-          id: string
-          item_id: string | null
-          kind: string | null
-          meta: Json | null
-          title: string | null
-          ts: string
-          type: string
-          user_id: string
-          xp: number
-        }
-        Insert: {
-          day: string
-          id: string
-          item_id?: string | null
-          kind?: string | null
-          meta?: Json | null
-          title?: string | null
-          ts?: string
-          type: string
-          user_id?: string
-          xp?: number
-        }
-        Update: {
-          day?: string
-          id?: string
-          item_id?: string | null
-          kind?: string | null
-          meta?: Json | null
-          title?: string | null
-          ts?: string
-          type?: string
-          user_id?: string
-          xp?: number
-        }
-        Relationships: []
-      }
       ideas: {
         Row: {
           created_on: string
@@ -245,102 +155,27 @@ export type Database = {
         }
         Relationships: []
       }
-      notif_sent: {
-        Row: {
-          day: string
-          key: string
-          user_id: string
-        }
-        Insert: {
-          day: string
-          key: string
-          user_id: string
-        }
-        Update: {
-          day?: string
-          key?: string
-          user_id?: string
-        }
-        Relationships: []
-      }
-      pauses: {
-        Row: {
-          from_day: string
-          id: string
-          reason: string
-          until_day: string | null
-          user_id: string
-        }
-        Insert: {
-          from_day: string
-          id?: string
-          reason: string
-          until_day?: string | null
-          user_id?: string
-        }
-        Update: {
-          from_day?: string
-          id?: string
-          reason?: string
-          until_day?: string | null
-          user_id?: string
-        }
-        Relationships: []
-      }
       profiles: {
         Row: {
           created_at: string
           hide_done_after_days: number | null
           id: string
-          last_date: string | null
           notif: Json
           timezone: string
-          xp: number
         }
         Insert: {
           created_at?: string
           hide_done_after_days?: number | null
           id: string
-          last_date?: string | null
           notif?: Json
           timezone?: string
-          xp?: number
         }
         Update: {
           created_at?: string
           hide_done_after_days?: number | null
           id?: string
-          last_date?: string | null
           notif?: Json
           timezone?: string
-          xp?: number
-        }
-        Relationships: []
-      }
-      push_subscriptions: {
-        Row: {
-          auth: string
-          created_at: string
-          endpoint: string
-          id: string
-          p256dh: string
-          user_id: string
-        }
-        Insert: {
-          auth: string
-          created_at?: string
-          endpoint: string
-          id?: string
-          p256dh: string
-          user_id?: string
-        }
-        Update: {
-          auth?: string
-          created_at?: string
-          endpoint?: string
-          id?: string
-          p256dh?: string
-          user_id?: string
         }
         Relationships: []
       }
@@ -566,17 +401,6 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      apply_xp: { Args: { evs: Json }; Returns: number }
-      commit_rollover: {
-        Args: {
-          p_events: Json
-          p_from: string
-          p_history: Json
-          p_items: Json
-          p_today: string
-        }
-        Returns: Json
-      }
       save_budget: {
         Args: { p_deleted?: string[]; p_rows: Json }
         Returns: undefined

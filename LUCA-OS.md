@@ -15,7 +15,7 @@ Trasformazione di Procolibrì in un gestionale personale a moduli, per un solo u
 9. **Macro-argomento**: facoltativo, con bollino grigio se manca.
 10. **Budget**: entrate e variabili legate al mese. Le fisse valgono da un mese in poi: cambiarle non altera i mesi passati.
 11. **Acquisti spuntati**: la spesa non entra da sola nelle variabili, si aggiunge a mano.
-12. **Tabelle del gioco**: intatte fino alla fase 8. Poi esportazione e, solo con conferma esplicita, eliminazione di `events`, `day_history`, `pauses`, `push_subscriptions`, `notif_sent` e delle colonne XP. `items` e `ideas` restano come archivio.
+12. **Tabelle del gioco**: dopo la pubblicazione, con conferma, si eliminano `events`, `day_history`, `pauses`, `push_subscriptions`, `notif_sent` e le colonne XP (`20261214190000_drop_colibri.sql`), senza esportarle. `items` e `ideas` restano come archivio.
 13. **Senza rete**: spunte, aggiunte, "Fatto" e "Ricomprato" vanno in coda e partono al ritorno della connessione, se l'app è già aperta. "Salva" richiede la rete: se fallisce si resta in modifica, senza perdere niente.
 
 ## Database
@@ -48,7 +48,7 @@ Tabelle in `supabase/migrations/20261214160000_luca_os.sql`, commentate. In brev
 5. Macro-argomenti, Scorte, Routine.
 6. Calendario e Home.
 7. Tempi.
-8. Impostazioni e pulizia di quello che resta di Procolibrì. Le tabelle del gioco si eliminano dopo la pubblicazione di Luca OS, perché fino ad allora le usa la vecchia app.
+8. Impostazioni e pulizia di quello che resta di Procolibrì.
 
 ## Aspetto
 
