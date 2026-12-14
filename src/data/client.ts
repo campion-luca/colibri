@@ -15,7 +15,7 @@ const KEY = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY ?? '';
 /** Senza configurazione Supabase l'app resta in modalità locale (sviluppo e prove). */
 export const SYNC_ENABLED = URL !== '' && KEY !== '';
 
-/** Chiave della sessione salvata nel localStorage. */
+/** Chiave della sessione salvata nel localStorage: resta quella di Colibrì, così non si rifà il login. */
 export const AUTH_STORAGE_KEY = 'colibri-auth';
 
 function createSupabase() {

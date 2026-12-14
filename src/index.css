@@ -1,119 +1,49 @@
 @import 'tailwindcss';
-@import './styles/components.css';
-@import './styles/fx.css';
 
 /* =========================================================
-   Token del design — valori presi da colibri-bozza.html
+   Tema di Luca OS: solo questi colori, nessun default di Tailwind.
    ========================================================= */
 @theme static {
-  /* Solo la palette della bozza: niente colori di default di Tailwind. */
   --color-*: initial;
-  --color-bg: #13110f;
-  --color-s1: #1c1916;
-  --color-s2: #25211d;
-  --color-line: #332d27;
-  --color-ivory: #efe9dc;
-  --color-muted: #8d8579;
-  --color-dim: #5d564d;
-  --color-amber: #f2a33a;
-  --color-amber-d: #a8661a;
-  --color-red: #e0533d;
-  --color-red-d: #8f2e20;
-  --color-green: #9bc27a;
-  --color-shadow: #0b0a09;
+  --color-bg: #0b0b0b; /* sfondo dell'app */
+  --color-card: #ede8dc; /* schede avorio, e testo principale sul nero */
+  --color-ink: #161512; /* testo sulle schede */
+  --color-ink-2: #5f5b51; /* testo secondario sulle schede */
+  --color-mist: #a8a498; /* testo secondario sul nero */
+  --color-line: #d3cdbd; /* linee divisorie sulle schede */
+  --color-selected: #ddd6c4; /* giorno selezionato nel calendario */
+
+  /* urgenza delle to do (quadratini del calendario) */
+  --color-high: #c62828;
+  --color-medium: #e07b00;
+  --color-low: #3b8a2e;
 
   --font-*: initial;
-  --font-sans: 'Space Grotesk', system-ui, sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+  --font-sans: 'Inter Variable', system-ui, sans-serif;
+  --font-serif: 'Newsreader Variable', Georgia, serif;
 
-  /* Angoli vivi ovunque: nessuna utility rounded-* disponibile. */
   --radius-*: initial;
-
-  --ease-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.3, 1.6, 0.5, 1);
-
-  /* Ombra "fisica" dei bottoni principali e versione schiacciata. */
-  --shadow-press: 0 4px 0 var(--color-amber-d);
-  --shadow-pressed: 0 1px 0 var(--color-amber-d);
-
-  --animate-bob: bob 3.2s ease-in-out infinite;
-  --animate-shine: shine 2.8s infinite;
-
-  @keyframes bob {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-4px);
-    }
-  }
-  @keyframes shine {
-    0% {
-      transform: translateX(-100%);
-    }
-    60%,
-    100% {
-      transform: translateX(100%);
-    }
-  }
+  --radius-card: 16px;
+  --radius-control: 10px;
 }
 
-/* Nomi brevi della bozza, usati dal CSS dei componenti. */
+/* Spazio occupato dal menù: laterale su desktop, in basso su mobile. */
 :root {
-  --bg: var(--color-bg);
-  --s1: var(--color-s1);
-  --s2: var(--color-s2);
-  --line: var(--color-line);
-  --ivory: var(--color-ivory);
-  --muted: var(--color-muted);
-  --dim: var(--color-dim);
-  --amber: var(--color-amber);
-  --amber-d: var(--color-amber-d);
-  --red: var(--color-red);
-  --red-d: var(--color-red-d);
-  --green: var(--color-green);
-  --shadow: var(--color-shadow);
-  --mono: var(--font-mono);
-  --ease: var(--ease-soft);
-  --spring: var(--ease-spring);
+  --sidebar: calc(224px + env(safe-area-inset-left));
+  --bottombar: calc(60px + env(safe-area-inset-bottom));
 }
 
-/* =========================================================
-   Base
-   ========================================================= */
 @layer base {
   html,
   body {
-    height: 100%;
-    background: var(--color-bg);
-    color: var(--color-ivory);
-    font-family: var(--font-sans);
-    overscroll-behavior: none;
-    -webkit-tap-highlight-color: transparent;
-    /* niente zoom col doppio tocco (chip e stepper toccati in fretta); pinch-zoom resta */
-    touch-action: manipulation;
-    overflow-x: clip;
-  }
-  body {
-    user-select: none;
-    -webkit-user-select: none;
-  }
-  #root {
     min-height: 100%;
+    background: var(--color-bg);
+    color: var(--color-card);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    /* niente zoom col doppio tocco; lo zoom con due dita resta */
+    touch-action: manipulation;
   }
-  input,
-  textarea,
-  select {
-    border-radius: 0;
-    user-select: text;
-    -webkit-user-select: text;
-  }
-  button {
-    cursor: pointer;
-  }
-
-  /* 17 — titoli bilanciati */
   h1,
   h2,
   h3 {
@@ -122,19 +52,16 @@
   p {
     text-wrap: pretty;
   }
+  button {
+    cursor: pointer;
+  }
+  :focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+  }
 }
 
-/* 16 — numeri tabulari per XP, timer, contatori */
+/* importi, quantità, date: cifre della stessa larghezza */
 @utility num {
   font-variant-numeric: tabular-nums;
-}
-
-/* 13 — area tap >= 44px senza cambiare la grafica */
-@utility hit-slop {
-  position: relative;
-  &::before {
-    content: '';
-    position: absolute;
-    inset: -10px;
-  }
 }

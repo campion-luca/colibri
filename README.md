@@ -1,18 +1,33 @@
-# Colibrì
+# Luca OS
 
-PWA personale anti-procrastinazione: ricorrenti, promesse, scadenze, XP che salgono e scendono, rank con stemmi. React 19 + Vite + TypeScript, Tailwind v4, Zustand, Supabase.
+Gestionale personale a moduli: To do, Budget, Scorte, Routine, Tempi, Calendario. PWA in React 19 + Vite + TypeScript, Tailwind v4, Zustand, Supabase.
 
-Specifica: [PROMPT-colibri.md](PROMPT-colibri.md) · decisioni prese (prevalgono sulla specifica): [DECISIONI.md](DECISIONI.md) · prototipo di riferimento: [colibri-bozza.html](colibri-bozza.html).
+Specifica e decisioni: [LUCA-OS.md](LUCA-OS.md).
+
+> Nasce dal repo di Colibrì. `PROMPT-colibri.md`, `DECISIONI.md` e `colibri-bozza.html` riguardano la vecchia app e si tolgono nella fase 8.
 
 ## Avvio
 
 ```sh
 npm install
-npm run dev          # http://localhost:5173
-npm run dev:host     # anche dal telefono sulla stessa Wi-Fi
+npm run dev -- --port 5199    # http://localhost:5199
+npm run dev:host              # anche dal telefono sulla stessa Wi-Fi
 ```
 
-Senza variabili Supabase l'app gira **in locale** (dati nel browser, pulsanti di sviluppo in Impostazioni). Con le variabili serve il login.
+Serve il login. Senza le variabili Supabase l'app si apre lo stesso, ma non salva niente: va bene solo per guardare l'interfaccia.
+
+## Com'è fatto
+
+| cartella              | cosa c'è                                                              |
+| --------------------- | --------------------------------------------------------------------- |
+| `src/app`             | guscio dell'app: login, menù, home                                    |
+| `src/modules/<id>`    | un modulo: pagina, scheda per la home, logica, tipi, query            |
+| `src/ui`              | componenti di base condivisi (scheda, pagina, pulsante, campo, icone) |
+| `src/lib`             | date e orologio di Roma, formati, indirizzi                           |
+| `src/data`            | client Supabase, tipi del database, coda delle scritture              |
+| `supabase/migrations` | schema del database                                                   |
+
+**Aggiungere un modulo:** crea `src/modules/<id>/index.ts` che esporta un `ModuleDef` e aggiungilo a [src/modules/registry.ts](src/modules/registry.ts). Menù, indirizzo `#/<id>` e home leggono da lì.
 
 ## Supabase
 
@@ -26,27 +41,19 @@ Senza variabili Supabase l'app gira **in locale** (dati nel browser, pulsanti di
    SUPABASE_SECRET_KEY=sb_secret_...
    ```
 
-3. Collega la CLI e pubblica le migrazioni:
-
-   ```sh
-   npx supabase login
-   npx supabase link --project-ref <ref>
-   npm run db:push      # applica supabase/migrations
-   npm run db:types     # rigenera src/data/database.types.ts
-   ```
-
-4. Iscrizioni disattivate: _Authentication → Sign In / Providers → Allow new users to sign up_ spento.
+3. Le migrazioni stanno in `supabase/migrations`. Si applicano con `npm run db:push` se la CLI ha i permessi sul progetto, altrimenti incollandole in _SQL Editor_ nella dashboard.
 
 ## Script
 
-| comando                           | cosa fa                                            |
-| --------------------------------- | -------------------------------------------------- |
-| `npm run build`                   | typecheck + build di produzione                    |
-| `npm run lint` · `npm run format` | ESLint · Prettier                                  |
-| `npm test`                        | test del dominio e del livello dati (nessuna rete) |
-| `npm run test:rls`                | test di Row Level Security **sul progetto vero**   |
-| `npm run rls:cleanup`             | cancella eventuali utenti di test rimasti          |
+| comando                           | cosa fa                                          |
+| --------------------------------- | ------------------------------------------------ |
+| `npm run typecheck`               | controllo dei tipi                               |
+| `npm run build`                   | typecheck + build di produzione                  |
+| `npm run lint` · `npm run format` | ESLint · Prettier                                |
+| `npm test`                        | test della logica (nessuna rete)                 |
+| `npm run test:rls`                | test di Row Level Security **sul progetto vero** |
+| `npm run rls:cleanup`             | cancella eventuali utenti di test rimasti        |
 
 ### Test RLS
 
-Creano due utenti temporanei `rls-test+<uuid>@colibri.test` con la secret key ed email già confermata (nessuna email inviata). Verificano che il secondo non legga né scriva i dati del primo, su tutte le tabelle e le RPC, e li cancellano alla fine anche se un test fallisce. Girano solo con `npm run test:rls`, mai dentro `npm test` né in CI. La secret key si legge solo da `.env.local`, mai da codice in `src/`.
+Creano due utenti temporanei `rls-test+<uuid>@colibri.test` con la secret key ed email già confermata (nessuna email inviata), verificano che il secondo non legga né scriva i dati del primo e li cancellano alla fine, anche se un test fallisce. Girano solo con `npm run test:rls`. La secret key si legge solo da `.env.local`, mai da codice in `src/`.
